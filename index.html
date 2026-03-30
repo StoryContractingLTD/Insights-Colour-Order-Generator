@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Insights Colour Order Creator</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Fraunces:ital,wght@0,300;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:      #0d0d12;
+  --surface: #16161f;
+  --card:    #1e1e2a;
+  --border:  #2c2c3e;
+  --text:    #eeeef5;
+  --muted:   #7070a0;
+  --subtle:  #4a4a6a;
+  --r: 16px;
+}
+
+body {
+  background: var(--bg); color: var(--text);
+  font-family: 'Outfit', sans-serif;
+  min-height: 100vh;
+  display: flex; align-items: flex-start; justify-content: center;
+  padding: 3rem 1.5rem;
+}
+
+.app { width: 100%; max-width: 520px; }
+
+header { text-align: center; margin-bottom: 2rem; }
+.pip-row { display: flex; justify-content: center; gap: 7px; margin-bottom: 1.2rem; }
+.pip { width: 14px; height: 14px; border-radius: 50%; }
+
+h1 {
+  font-family: 'Fraunces', serif;
+  font-size: 2rem; font-weight: 600;
+  line-height: 1.1; letter-spacing: -0.02em;
+  color: var(--text); margin-bottom: 0.4rem;
+}
+.tagline { font-size: 0.82rem; color: var(--muted); letter-spacing: 0.04em; }
+
+/* ── Section headings ── */
+.section-label {
+  font-size: 0.62rem; font-weight: 600;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 0.75rem;
+}
+
+/* ── Separator style picker ── */
+.sep-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 1.1rem 1.2rem;
+  margin-bottom: 1rem;
+}
+
+.sep-btns {
+  display: flex; gap: 8px;
+}
+
+.sep-btn {
+  flex: 1;
+  background: var(--surface); border: 1px solid var(--border);
+  color: var(--muted); border-radius: 10px;
+  padding: 0.55rem 0.4rem;
+  font-family: 'Outfit', sans-serif;
+  font-size: 0.78rem; font-weight: 500;
+  cursor: pointer; transition: all 0.15s;
+  text-align: center; line-height: 1.3;
+}
+.sep-btn span {
+  display: block; font-size: 0.6rem;
+  color: var(--subtle); margin-top: 2px;
+  font-weight: 400;
+}
+.sep-btn.active { border-color: #6060a0; background: #26263e; color: var(--text); }
+.sep-btn.active span { color: var(--muted); }
+.sep-btn:hover:not(.active) { border-color: var(--subtle); color: var(--text); }
+
+/* ── Slots ── */
+.slots { display: flex; flex-direction: column; gap: 8px; margin-bottom: 1.2rem; }
+
+.slot {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 0.7rem 1rem;
+  display: flex; align-items: center; gap: 0.85rem;
+}
+
+.slot-num {
+  font-size: 0.65rem; font-weight: 600;
+  color: var(--subtle); width: 14px; text-align: center; flex-shrink: 0;
+}
+
+.colour-select {
+  flex: 1; background: var(--surface);
+  border: 1px solid var(--border); color: var(--text);
+  border-radius: 8px; padding: 0.38rem 0.55rem;
+  font-family: 'Outfit', sans-serif; font-size: 0.78rem;
+  outline: none; cursor: pointer;
+  appearance: none; -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%237070a0'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 8px center; padding-right: 24px;
+}
+option { background: #1e1e2a; }
+
+/* ── Line-position buttons ── */
+.line-btns { display: flex; flex-direction: column; gap: 3px; flex-shrink: 0; }
+.lbtn {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 6px; width: 30px; height: 22px;
+  cursor: pointer; position: relative; transition: border-color 0.15s, background 0.15s; padding: 0;
+}
+.lbtn::after {
+  content: ''; position: absolute;
+  left: 5px; right: 5px; height: 2px;
+  background: var(--subtle); border-radius: 1px; transition: background 0.15s;
+}
+.lbtn[data-pos="top"]::after    { top: 5px; }
+.lbtn[data-pos="middle"]::after { top: 50%; transform: translateY(-50%); }
+.lbtn[data-pos="bottom"]::after { bottom: 5px; }
+.lbtn.active { border-color: #6060a0; background: #26263e; }
+.lbtn.active::after { background: var(--text); }
+.lbtn:hover:not(.active) { border-color: var(--subtle); }
+.lbtn:hover:not(.active)::after { background: var(--muted); }
+
+/* ── Move arrows ── */
+.move-col { display: flex; flex-direction: column; gap: 3px; flex-shrink: 0; }
+.mv {
+  background: var(--surface); border: 1px solid var(--border);
+  color: var(--subtle); border-radius: 5px;
+  width: 24px; height: 18px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.58rem; cursor: pointer; transition: all 0.15s;
+}
+.mv:hover:not(:disabled) { border-color: var(--muted); color: var(--text); }
+.mv:disabled { opacity: 0.25; cursor: default; }
+
+/* ── Preview ── */
+.preview-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--r); padding: 1.5rem;
+  margin-bottom: 1.2rem; text-align: center;
+}
+.checker-wrap {
+  display: inline-flex;
+  background: repeating-conic-gradient(#262630 0% 25%, #1c1c26 0% 50%) 0 0 / 12px 12px;
+  border-radius: 12px; padding: 14px 18px;
+  gap: 0; align-items: center;
+}
+
+/* The preview canvas sits inside checker-wrap */
+#preview-canvas { display: block; }
+
+/* ── Controls ── */
+.ctrl-row { display: flex; gap: 8px; margin-bottom: 1rem; align-items: center; }
+.ctrl-row label { font-size: 0.75rem; color: var(--muted); white-space: nowrap; font-weight: 500; }
+.ctrl-row input, .ctrl-row select {
+  flex: 1; background: var(--card); border: 1px solid var(--border);
+  color: var(--text); border-radius: 8px; padding: 0.42rem 0.75rem;
+  font-family: 'Outfit', sans-serif; font-size: 0.82rem; outline: none;
+}
+.ctrl-row select {
+  appearance: none; -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%237070a0'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 8px center;
+  padding-right: 24px; background-color: var(--card);
+}
+
+.dl-btn {
+  width: 100%; margin-top: 0.4rem;
+  background: linear-gradient(135deg, #2e2e46 0%, #24243a 100%);
+  border: 1px solid #42426a; color: var(--text); border-radius: 14px;
+  padding: 0.95rem; font-family: 'Outfit', sans-serif;
+  font-size: 0.9rem; font-weight: 500; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  gap: 0.55rem; letter-spacing: 0.02em; transition: all 0.2s;
+}
+.dl-btn:hover {
+  background: linear-gradient(135deg, #3a3a58 0%, #30304c 100%);
+  border-color: #5a5a90; transform: translateY(-1px);
+  box-shadow: 0 6px 24px rgba(0,0,0,0.4);
+}
+.dl-btn:active { transform: translateY(0); }
+
+canvas#export-canvas { display: none; }
+footer { text-align: center; margin-top: 2rem; font-size: 0.7rem; color: var(--subtle); letter-spacing: 0.05em; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <div class="pip-row">
+      <div class="pip" style="background:#D4351C"></div>
+      <div class="pip" style="background:#F5A800"></div>
+      <div class="pip" style="background:#00A651"></div>
+      <div class="pip" style="background:#0072CE"></div>
+    </div>
+    <h1>Insights Colour<br>Order Creator</h1>
+    <p class="tagline">Set order, line position &amp; preference type — export as PNG</p>
+  </header>
+
+  <!-- Separator / preference type -->
+  <div class="sep-card">
+    <div class="section-label">Preference type (separator position)</div>
+    <div class="sep-btns">
+      <button class="sep-btn" data-sep="none" onclick="setSep('none')">
+        None
+        <span>No separator</span>
+      </button>
+      <button class="sep-btn active" data-sep="focused" onclick="setSep('focused')">
+        Focused
+        <span>After circle 1</span>
+      </button>
+      <button class="sep-btn" data-sep="classic" onclick="setSep('classic')">
+        Classic
+        <span>After circle 2</span>
+      </button>
+      <button class="sep-btn" data-sep="accommodating" onclick="setSep('accommodating')">
+        Accommodating
+        <span>After circle 3</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Colour slots -->
+  <div class="section-label" style="padding-left:4px;">Colour order &amp; line position</div>
+  <div class="slots" id="slots"></div>
+
+  <!-- Preview -->
+  <div class="preview-card">
+    <div class="section-label">Preview — transparent background</div>
+    <div class="checker-wrap">
+      <canvas id="preview-canvas"></canvas>
+    </div>
+  </div>
+
+  <div class="ctrl-row">
+    <label>Filename</label>
+    <input type="text" id="filename" value="insights-colours" placeholder="insights-colours" />
+  </div>
+  <div class="ctrl-row">
+    <label>Export size</label>
+    <select id="export-size" onchange="renderPreview()">
+      <option value="40">Small (40 px)</option>
+      <option value="56" selected>Medium (56 px)</option>
+      <option value="72">Large (72 px)</option>
+      <option value="96">Extra large (96 px)</option>
+    </select>
+  </div>
+
+  <button class="dl-btn" onclick="exportPNG()">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+      <polyline points="7 10 12 15 17 10"/>
+      <line x1="12" y1="15" x2="12" y2="3"/>
+    </svg>
+    Download PNG
+  </button>
+
+  <canvas id="export-canvas"></canvas>
+  <footer>Insights Colour Order Creator &mdash; Story Contracting L&amp;D</footer>
+</div>
+
+<script>
+const COLOURS = {
+  R: { label: 'Fiery Red',       hex: '#D4351C' },
+  Y: { label: 'Sunshine Yellow', hex: '#F5A800' },
+  G: { label: 'Earth Green',     hex: '#00A651' },
+  B: { label: 'Cool Blue',       hex: '#0072CE' },
+};
+
+// Where to draw the diagonal separator line (after which circle index, 0-based)
+const SEP_AFTER = { none: null, focused: 0, classic: 1, accommodating: 2 };
+
+// Horizontal line position within a circle
+const LINE_FRAC = { top: 0.27, middle: 0.5, bottom: 0.73 };
+
+let profile = [
+  { colour: 'R', line: 'none' },
+  { colour: 'Y', line: 'none' },
+  { colour: 'G', line: 'none' },
+  { colour: 'B', line: 'none' },
+];
+
+let sepStyle = 'focused';
+
+function setSep(val) {
+  sepStyle = val;
+  document.querySelectorAll('.sep-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.sep === val);
+  });
+  renderPreview();
+}
+
+// ── Draw everything onto a canvas ─────────────────────────────────────
+function drawToCanvas(ctx, size, gap, sepLineColor) {
+  const sepAfter = SEP_AFTER[sepStyle]; // null or 0,1,2
+
+  // For the diagonal separator, we need extra horizontal space between the relevant circles
+  // We'll insert a "gap zone" of width = size * 0.5 between the split circles
+  const sepZoneW = sepAfter !== null ? Math.round(size * 0.55) : 0;
+
+  // Calculate x positions for each circle
+  const xs = [];
+  for (let i = 0; i < 4; i++) {
+    let x = i * (size + gap);
+    if (sepAfter !== null && i > sepAfter) x += sepZoneW;
+    xs.push(x);
+  }
+
+  const totalW = xs[3] + size;
+  const totalH = size;
+  ctx.canvas.width  = totalW;
+  ctx.canvas.height = totalH;
+  ctx.clearRect(0, 0, totalW, totalH);
+
+  // Draw circles
+  profile.forEach((item, i) => {
+    const col = COLOURS[item.colour];
+    const cx = xs[i] + size / 2;
+    const cy = size / 2;
+    const r  = size / 2;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI * 2);
+    ctx.clip();
+
+    ctx.fillStyle = col.hex;
+    ctx.fillRect(xs[i], 0, size, size);
+
+    // Horizontal line inside circle
+    if (item.line !== 'none') {
+      const lineY = LINE_FRAC[item.line] * size;
+      ctx.fillStyle = 'rgba(255,255,255,0.72)';
+      ctx.fillRect(xs[i], lineY, size, Math.max(2, Math.round(size * 0.04)));
+    }
+    ctx.restore();
+
+    // Black stroke around circle
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(cx, cy, r - 0.5, 0, Math.PI * 2);
+    ctx.strokeStyle = '#000000';
+    ctx.lineWidth = Math.max(1.5, size * 0.04);
+    ctx.stroke();
+    ctx.restore();
+    ctx.save();
+    ctx.fillStyle = item.colour === 'Y' ? '#000000' : 'white';
+    ctx.font = `700 ${Math.round(size * 0.55)}px Outfit, Arial, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.shadowColor   = 'rgba(0,0,0,0.35)';
+    ctx.shadowBlur    = size * 0.06;
+    ctx.shadowOffsetY = size * 0.02;
+    ctx.fillText(item.colour, cx, cy);
+    ctx.restore();
+  });
+
+  // Draw diagonal separator
+  if (sepAfter !== null) {
+    const leftCircleRight = xs[sepAfter] + size;
+    const rightCircleLeft = xs[sepAfter + 1];
+    const midX = (leftCircleRight + rightCircleLeft) / 2;
+
+    // Diagonal line: from bottom-left to top-right of the gap zone
+    const overlapY = size * 0.15; // how far beyond the circle edges the line extends
+    const x1 = midX - sepZoneW * 0.28;
+    const y1 = size + overlapY;
+    const x2 = midX + sepZoneW * 0.28;
+    const y2 = -overlapY;
+
+    ctx.save();
+    ctx.strokeStyle = sepLineColor || '#000000';
+    ctx.lineWidth = Math.max(3, size * 0.07);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(x2, y2);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  return { totalW, totalH };
+}
+
+// ── Preview ───────────────────────────────────────────────────────────
+function renderPreview() {
+  const size = parseInt(document.getElementById('export-size').value, 10);
+  const gap  = Math.round(size * 0.12);
+  const canvas = document.getElementById('preview-canvas');
+  const ctx = canvas.getContext('2d');
+  drawToCanvas(ctx, size, gap, '#000000');
+}
+
+// ── Slots ─────────────────────────────────────────────────────────────
+function renderSlots() {
+  const wrap = document.getElementById('slots');
+  wrap.innerHTML = '';
+
+  profile.forEach((item, i) => {
+    const slot = document.createElement('div');
+    slot.className = 'slot';
+
+    // Number
+    const num = document.createElement('div');
+    num.className = 'slot-num';
+    num.textContent = i + 1;
+
+    // Mini circle (CSS only, for slot display)
+    const circ = document.createElement('div');
+    circ.style.cssText = `
+      width:36px;height:36px;border-radius:50%;
+      background:${COLOURS[item.colour].hex};
+      position:relative;overflow:hidden;flex-shrink:0;
+      display:flex;align-items:center;justify-content:center;
+      box-shadow: 0 0 0 2px #000000;
+    `;
+    const ltrEl = document.createElement('span');
+    ltrEl.textContent = item.colour;
+    ltrEl.style.cssText = `font-weight:700;color:${item.colour === 'Y' ? '#000000' : 'white'};font-size:1.1rem;text-shadow:0 1px 3px rgba(0,0,0,0.2);position:relative;z-index:2;`;
+    circ.appendChild(ltrEl);
+    if (item.line !== 'none') {
+      const ln = document.createElement('div');
+      ln.style.cssText = `position:absolute;left:0;right:0;height:2px;background:rgba(255,255,255,0.72);z-index:3;top:${LINE_FRAC[item.line]*36}px;`;
+      circ.appendChild(ln);
+    }
+
+    // Colour select
+    const sel = document.createElement('select');
+    sel.className = 'colour-select';
+    Object.entries(COLOURS).forEach(([k, v]) => {
+      const opt = document.createElement('option');
+      opt.value = k; opt.textContent = v.label;
+      if (k === item.colour) opt.selected = true;
+      sel.appendChild(opt);
+    });
+    sel.onchange = () => { profile[i].colour = sel.value; render(); };
+
+    // Line-position buttons
+    const lineBtns = document.createElement('div');
+    lineBtns.className = 'line-btns';
+    ['top','middle','bottom'].forEach(pos => {
+      const btn = document.createElement('button');
+      btn.className = 'lbtn' + (item.line === pos ? ' active' : '');
+      btn.dataset.pos = pos;
+      btn.title = pos.charAt(0).toUpperCase() + pos.slice(1);
+      btn.onclick = () => {
+        profile[i].line = profile[i].line === pos ? 'none' : pos;
+        render();
+      };
+      lineBtns.appendChild(btn);
+    });
+
+    // Move arrows
+    const moveCol = document.createElement('div');
+    moveCol.className = 'move-col';
+    [['▲',-1],['▼',1]].forEach(([arrow, dir]) => {
+      const btn = document.createElement('button');
+      btn.className = 'mv';
+      btn.textContent = arrow;
+      if ((dir === -1 && i === 0) || (dir === 1 && i === 3)) btn.disabled = true;
+      btn.onclick = () => {
+        const j = i + dir;
+        if (j < 0 || j > 3) return;
+        [profile[i], profile[j]] = [profile[j], profile[i]];
+        render();
+      };
+      moveCol.appendChild(btn);
+    });
+
+    slot.append(num, circ, sel, lineBtns, moveCol);
+    wrap.appendChild(slot);
+  });
+}
+
+function render() { renderSlots(); renderPreview(); }
+
+// ── Export ────────────────────────────────────────────────────────────
+function exportPNG() {
+  const size = parseInt(document.getElementById('export-size').value, 10);
+  const gap  = Math.round(size * 0.12);
+  const canvas = document.getElementById('export-canvas');
+  const ctx = canvas.getContext('2d');
+  drawToCanvas(ctx, size, gap, '#000000');
+
+  const name = document.getElementById('filename').value.trim() || 'insights-colours';
+  const link = document.createElement('a');
+  link.download = `${name}.png`;
+  link.href = canvas.toDataURL('image/png');
+  link.click();
+}
+
+render();
+</script>
+</body>
+</html>
